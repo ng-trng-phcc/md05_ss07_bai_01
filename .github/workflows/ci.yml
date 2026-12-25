@@ -1,4 +1,4 @@
-name: Cart Service CI
+name: QuickBite User Service CI
 on: [push]
 jobs:
   build:
