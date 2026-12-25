@@ -1,0 +1,10 @@
+Source: GitHub Actions run page / annotation for run 51772213049
+URL: https://github.com/ng-trng-phcc/md05_ss07_bai_01/actions/runs/51772213049
+Commit: 642a36346200c0d56285c5ded9cf66104a0af9c8
+Stage: workflow validation (no runner/job logs exist)
+
+Invalid workflow file: .github/workflows/ci.yml#L1
+(Line: 4, Col: 9): Unexpected value '', (Line: 5, Col: 12): Unexpected value 'ubuntu-latest', (Line: 7, Col: 3): A sequence was not expected
+
+GitHub CLI reported: This run likely failed because of a workflow file issue.
+`gh run view 51772213049 --log-failed` returned `failed to get run log: log not found`, consistent with rejection before a runner started.

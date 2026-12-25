@@ -1,0 +1,137 @@
+# SS07 Exercise 01 — commands actually used (secrets omitted)
+
+# Source discovery
+ls -la /home/white_ember/DevOps-Lab/
+ls -la /home/white_ember/Downloads/Backup_OS/DevOps-Lab/
+find /home/white_ember/Downloads/Backup_OS/DevOps-Lab -maxdepth 4 -iname '*cart*' -o -name 'build.gradle*' -o -name 'settings.gradle*'
+grep -ril --exclude-dir=.git 'cart-service\|CartService' /home/white_ember/DevOps-Lab /home/white_ember/Downloads/Backup_OS/DevOps-Lab
+gh repo list ng-trng-phcc --limit 200 --json name,description,url,pushedAt
+gh search repos 'quickbite' --owner ng-trng-phcc --json fullName,description
+gh api search/code?q=cart+user:ng-trng-phcc
+gh api repos/ng-trng-phcc/md05_ss07_bai_01
+
+# Host and GitHub preflight
+git --version
+gh --version
+gh auth status
+gh api user --jq .login
+git config --get user.name
+git config --get user.email
+ssh -T git@github.com
+java -version
+command -v gradle || true
+df -h /home/white_ember
+curl -sI https://github.com
+
+# Approved source verification
+S=/home/white_ember/Downloads/Backup_OS/DevOps-Lab/md05_ss05_bai_04/user-service
+git -C /home/white_ember/Downloads/Backup_OS/DevOps-Lab/md05_ss05_bai_04 rev-parse HEAD
+git -C /home/white_ember/Downloads/Backup_OS/DevOps-Lab/md05_ss05_bai_04 remote get-url origin
+git -C /home/white_ember/Downloads/Backup_OS/DevOps-Lab/md05_ss05_bai_04 ls-files --stage -- user-service/gradlew
+stat "$S/gradlew"
+cat "$S/gradle/wrapper/gradle-wrapper.properties"
+cat "$S/build.gradle"
+cat "$S/settings.gradle"
+cat "$S/.gitignore"
+cat "$S/.gitattributes"
+
+# Workspace preparation
+mkdir -p /home/white_ember/DevOps-Lab/md05_ss07_bai_01
+cp -a "$S/build.gradle" "$S/settings.gradle" "$S/gradlew" "$S/gradlew.bat" "$S/.gitattributes" "$S/.gitignore" "$S/Dockerfile" /home/white_ember/DevOps-Lab/md05_ss07_bai_01/
+cp -a "$S/gradle" "$S/src" /home/white_ember/DevOps-Lab/md05_ss07_bai_01/
+mkdir -p /home/white_ember/DevOps-Lab/md05_ss07_bai_01/.github/workflows /home/white_ember/DevOps-Lab/md05_ss07_bai_01/docs/legacy /home/white_ember/DevOps-Lab/md05_ss07_bai_01/homework/session_07/exercise_01
+
+# Git repository preparation and initial push
+cd /home/white_ember/DevOps-Lab/md05_ss07_bai_01
+git init -b main
+git config user.name 'ng.trgg.phcc'
+git config user.email 'phuockt04062005@gmail.com'
+git add -A
+git commit -m '25-12-26 | md05_ss07_bài_01 | reproduce legacy CI failure'
+gh repo create ng-trng-phcc/md05_ss07_bai_01 --public --source=. --remote=origin --push
+
+# Stage A remote failure inspection
+gh run list --branch main --limit 10
+gh run view 51772213049
+gh run view 51772213049 --log-failed
+curl -sL 'https://github.com/ng-trng-phcc/md05_ss07_bai_01/actions/runs/51772213049' | grep -oiE '.{0,160}(Invalid workflow file|Unexpected value|A sequence was not expected).{0,220}'
+
+# Stage B structure fix
+git add .github/workflows/ci.yml docs/legacy/ci.yml
+git commit -m '25-12-26 | md05_ss07_bài_01 | fix workflow structure'
+git push origin main
+gh run list --branch main --limit 10
+gh run watch 51774073931 --exit-status
+gh run view 51774073931 --log-failed
+
+git ls-files --stage -- gradlew
+stat gradlew
+
+# Stage C permission fix
+git add .github/workflows/ci.yml docs/legacy/ci.yml
+git commit -m '25-12-26 | md05_ss07_bài_01 | fix Gradle Wrapper permissions'
+git push origin main
+
+gh api repos/ng-trng-phcc/md05_ss07_bai_01/actions/runs/51774520051
+gh api repos/ng-trng-phcc/md05_ss07_bai_01/actions/runs/51774520051/logs -i
+
+# Official successful log archive verification
+GH_TOKEN=$(gh auth token)
+curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' -o /tmp/opencode/ss07-success.zip https://api.github.com/repos/ng-trng-phcc/md05_ss07_bai_01/actions/runs/51774520051/logs
+unzip -o /tmp/opencode/ss07-success.zip -d /tmp/opencode/ss07-success-log
+
+grep -E 'Resolved Java|Distribution:|Run chmod|Welcome to Gradle|Task :bootJar|BUILD SUCCESSFUL' /tmp/opencode/ss07-success-log/build/*
+
+# Final workflow name and push
+sed -n '1,80p' .github/workflows/ci.yml
+git add .github/workflows/ci.yml docs/legacy/ci.yml
+git commit -m '25-12-26 | md05_ss07_bài_01 | identify approved user-service workflow'
+git push origin main
+
+gh run list --branch main --limit 10
+gh api repos/ng-trng-phcc/md05_ss07_bai_01/actions/runs/51775095472
+
+# Evidence capture and validation
+agent-browser session id --scope worktree --prefix ss07
+agent-browser --session ss07-4179cda33417 open 'https://github.com/ng-trng-phcc/md05_ss07_bai_01/actions/runs/51775095472'
+agent-browser --session ss07-4179cda33417 screenshot homework/session_07/exercise_01/05_actions_run_success.png
+file homework/session_07/exercise_01/*.png
+sha256sum homework/session_07/exercise_01/*.png
+
+# Final documentation and submission
+sha256sum homework/session_07/exercise_01/*.png
+
+git status --short
+git diff --check
+
+# Official GitHub documentation checked
+# https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+# https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs
+
+# Final main HEAD run after submission documentation/evidence commit
+# (Run ID comes from gh run list filtered by the pushed final commit SHA.)
+gh run list --branch main --limit 10 --json databaseId,headSha,status,conclusion,name,url
+gh api repos/ng-trng-phcc/md05_ss07_bai_01/actions/runs/FINAL_RUN_ID --jq '{id,status,conclusion,head_sha,html_url,name}'
+
+# Release publication; the exact final SHA and latest successful run URL are in notes.
+gh release create ss07-bai-01 \
+  --target FINAL_SUCCESSFUL_SHA \
+  --title 'Session 07 - Exercise 01 - GitHub Actions CI Troubleshooting' \
+  --notes-file /tmp/opencode/ss07-release-notes.md \
+  homework/session_07/exercise_01/01_legacy_workflow_failure.png \
+  homework/session_07/exercise_01/02_root_cause_error_details.png \
+  homework/session_07/exercise_01/03_gradle_wrapper_failure.png \
+  homework/session_07/exercise_01/04_fixed_ci_workflow.png \
+  homework/session_07/exercise_01/05_actions_run_success.png \
+  homework/session_07/exercise_01/06_all_build_steps_success.png \
+  homework/session_07/exercise_01/07_actions_run_history.png \
+  homework/session_07/exercise_01/linux_commands.txt \
+  docs/troubleshooting-report.md \
+  .github/workflows/ci.yml \
+  homework/session_07/exercise_01/logs/run-51772213049-workflow-validation.txt \
+  homework/session_07/exercise_01/logs/run-51774073931-gradle-wrapper-failure.txt \
+  homework/session_07/exercise_01/logs/run-51775095472-official-log-archive.zip
+
+# Verify release and every intended remote asset
+gh release view ss07-bai-01
+gh api repos/ng-trng-phcc/md05_ss07_bai_01/releases/tags/ss07-bai-01 --jq '.html_url, (.assets[] | [.name,.size,.browser_download_url] | @tsv)'

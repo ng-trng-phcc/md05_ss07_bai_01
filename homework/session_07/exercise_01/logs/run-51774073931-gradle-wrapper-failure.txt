@@ -1,0 +1,9 @@
+build	Build with Gradle	﻿2026-12-25T10:57:59.9636371Z ##[group]Run ./gradlew bootJar
+build	Build with Gradle	2026-12-25T10:57:59.9638250Z ^[[36;1m./gradlew bootJar^[[0m
+build	Build with Gradle	2026-12-25T10:57:59.9699126Z shell: /usr/bin/bash -e {0}
+build	Build with Gradle	2026-12-25T10:57:59.9700136Z env:
+build	Build with Gradle	2026-12-25T10:57:59.9701603Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+build	Build with Gradle	2026-12-25T10:57:59.9703484Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+build	Build with Gradle	2026-12-25T10:57:59.9705262Z ##[endgroup]
+build	Build with Gradle	2026-12-25T10:57:59.9834754Z /home/runner/work/_temp/af499d37-8e57-4c80-8b9c-502b0b28bf2e.sh: line 1: ./gradlew: Permission denied
+build	Build with Gradle	2026-12-25T10:57:59.9844596Z ##[error]Process completed with exit code 126.
